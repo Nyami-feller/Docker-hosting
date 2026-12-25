@@ -2,314 +2,413 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Симулятор падения парашютиста</title>
+  <title>SkyDive Telemetry — Симулятор падения парашютиста</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
+      --bg-1: #070d19;
+      --bg-2: #0f172a;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0b1222;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-hi: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #f97316;
+      --cyan: #38bdf8;
+      --orange: #fb923c;
       --green: #4ade80;
+      --purple: #a78bfa;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      background: var(--bg);
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(251, 146, 60, 0.09), transparent 45%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
       color: var(--text);
+      min-height: 100vh;
       padding: 20px;
     }
-    h1 {
-      margin: 0 0 16px;
-      font-size: 1.5rem;
-    }
-    .layout {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 20px;
-      max-width: 1280px;
+
+    .container {
+      max-width: 1360px;
       margin: 0 auto;
     }
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
+
+    /* Шапка */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 16px 22px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.05));
+      border: 1px solid var(--border-hi);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.6);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Основная сетка */
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .card {
       background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
     }
-    .group-title {
-      font-size: 0.85rem;
+
+    /* Секции настроек */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin: 14px 0 8px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin: 18px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
-    .group-title:first-child { margin-top: 0; }
+
+    .section-header:first-child {
+      margin-top: 0;
+    }
+
     .field {
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
-    .field label {
+
+    .field-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 4px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
       color: var(--muted);
     }
-    .field label span {
+
+    .badge-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.85rem;
       color: var(--text);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 64px;
+      text-align: right;
+    }
+
+    /* Кастомные ползунки */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    /* Карточки телеметрии */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent-color, var(--cyan));
+    }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Блоки графиков */
+    .chart-box {
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .chart-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-size: 0.92rem;
       font-weight: 600;
     }
-    input[type="range"] {
-      width: 100%;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .stat-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-    .stat-label { font-size: 0.8rem; color: var(--muted); }
-    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-    canvas {
-      width: 100%;
-      height: 330px;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: block;
-      margin-bottom: 16px;
-    }
+
     .legend {
       display: flex;
-      gap: 16px;
-      font-size: 0.85rem;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 8px;
     }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .dot {
-      display: inline-block;
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      margin-right: 6px;
+    }
+
+    .dash-line {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed var(--purple);
+    }
+
+    canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+      border-radius: 8px;
+      cursor: crosshair;
+    }
+
+    /* Всплывающая подсказка на графике */
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 13, 25, 0.95);
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <div class="card">
-      <h1>Параметры прыжка</h1>
-
-      <div class="group-title">Парашютист и высота</div>
-      <div class="field">
-        <label>Масса со снаряжением (кг) <span id="v-mass">85</span></label>
-        <input id="mass" type="range" min="45" max="150" step="1" value="85" />
-      </div>
-      <div class="field">
-        <label>Высота выброски (м) <span id="v-h0">4000</span></label>
-        <input id="h0" type="range" min="500" max="8000" step="100" value="4000" />
-      </div>
-      <div class="field">
-        <label>Высота раскрытия купола (м) <span id="v-hopen">1000</span></label>
-        <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
-      </div>
-      <div class="field">
-        <label>Начальная горизонтальная скорость ЛА (м/с) <span id="v-vx0">40</span></label>
-        <input id="vx0" type="range" min="0" max="120" step="2" value="40" />
-      </div>
-
-      <div class="group-title">Аэродинамика</div>
-      <div class="field">
-        <label>Площадь тела в свободном падении (м²) <span id="v-abody">0.70</span></label>
-        <input id="abody" type="range" min="0.2" max="1.2" step="0.05" value="0.70" />
-      </div>
-      <div class="field">
-        <label>Cx в свободном падении <span id="v-cdbody">1.00</span></label>
-        <input id="cdbody" type="range" min="0.4" max="1.4" step="0.05" value="1.00" />
-      </div>
-      <div class="field">
-        <label>Площадь купола парашюта (м²) <span id="v-ach">28</span></label>
-        <input id="ach" type="range" min="10" max="85" step="1" value="28" />
-      </div>
-      <div class="field">
-        <label>Cx купола парашюта <span id="v-cdch">1.50</span></label>
-        <input id="cdch" type="range" min="0.8" max="2.2" step="0.05" value="1.50" />
-      </div>
-
-      <div class="group-title">Атмосфера и ветер</div>
-      <div class="field">
-        <label>Температура у земли (°C) <span id="v-temp">15</span></label>
-        <input id="temp" type="range" min="-40" max="45" step="1" value="15" />
-      </div>
-      <div class="field">
-        <label>Скорость ветра (+ попутный / − встречный, м/с) <span id="v-wind">5</span></label>
-        <input id="wind" type="range" min="-25" max="25" step="1" value="5" />
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-label">Общее время спуска</div>
-          <div class="stat-val" id="out-time">—</div>
+  <div class="container">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 0 1 10 10c0 1.5-2.5 2-4.5 2s-3.5-.5-5.5-.5-3.5.5-5.5.5S2 13.5 2 12A10 10 0 0 1 12 2z"/>
+            <path d="M4 13.5 12 21l8-7.5"/>
+            <path d="M12 13.5V21"/>
+          </svg>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Макс. скорость падения</div>
-          <div class="stat-val" id="out-vmax">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Скорость приземления</div>
-          <div class="stat-val" id="out-vland">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Горизонтальный снос</div>
-          <div class="stat-val" id="out-x">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Плотность воздуха (у земли)</div>
-          <div class="stat-val" id="out-rho">—</div>
+        <div>
+          <h1>SkyDive Telemetry</h1>
+          <p>Баллистический симулятор траектории и скорости падения парашютиста</p>
         </div>
       </div>
 
-      <div class="legend">
-        <span><i class="dot" style="background:#38bdf8"></i>Свободное падение</span>
-        <span><i class="dot" style="background:#f97316"></i>Снижение под куполом</span>
+      <div class="presets">
+        <button class="btn" data-preset="standard">Стандарт 4000 м</button>
+        <button class="btn" data-preset="winter">Зимний мороз −25 °C</button>
+        <button class="btn" data-preset="windy">Сильный ветер 18 м/с</button>
+        <button class="btn" data-preset="halo">Высотный 7500 м</button>
+        <button class="btn btn-primary" id="playBtn">▶ Анимация</button>
       </div>
-      <canvas id="trajCanvas" width="860" height="330"></canvas>
+    </header>
 
-      <div class="legend">
-        <span><i class="dot" style="background:#4ade80"></i>Вертикальная скорость (м/с) от времени (с)</span>
-      </div>
-      <canvas id="velCanvas" width="860" height="330"></canvas>
-    </div>
-  </div>
+    <div class="layout">
+      <!-- Панель настроек -->
+      <aside class="card">
+        <div class="section-header">Парашютист и высоты</div>
 
-  <script>
-    const ids = ['mass', 'h0', 'hopen', 'vx0', 'abody', 'cdbody', 'ach', 'cdch', 'temp', 'wind'];
-    const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+        <div class="field">
+          <div class="field-top">
+            <span>Масса со снаряжением</span>
+            <span class="badge-val" id="v-mass">85 кг</span>
+          </div>
+          <input id="mass" type="range" min="45" max="150" step="1" value="85" />
+        </div>
 
-    function airDensity(h, tempGroundC) {
-      const g = 9.80665;
-      const R = 287.058;
-      const L = 0.0065;
-      const P0 = 101325;
-      const T0 = tempGroundC + 273.15;
-      const T = Math.max(180, T0 - L * Math.max(0, h));
-      const P = P0 * Math.pow(T / T0, g / (R * L));
-      return P / (R * T);
-    }
+        <div class="field">
+          <div class="field-top">
+            <span>Высота выброски</span>
+            <span class="badge-val" id="v-h0">4000 м</span>
+          </div>
+          <input id="h0" type="range" min="500" max="8000" step="100" value="4000" />
+        </div>
 
-    function simulate() {
-      const m = +inputs.mass.value;
-      const h0 = +inputs.h0.value;
-      let hOpen = +inputs.hopen.value;
-      if (hOpen >= h0) {
-        hOpen = Math.max(100, h0 - 100);
-        inputs.hopen.value = hOpen;
-      }
-      const vx0 = +inputs.vx0.value;
-      const aBody = +inputs.abody.value;
-      const cdBody = +inputs.cdbody.value;
-      const aChute = +inputs.ach.value;
-      const cdChute = +inputs.cdch.value;
-      const tempC = +inputs.temp.value;
-      const vWind = +inputs.wind.value;
-
-      ids.forEach(id => {
-        const val = +inputs[id].value;
-        document.getElementById('v-' + id).textContent =
-          (id === 'abody' || id === 'cdbody' || id === 'cdch') ? val.toFixed(2) : val;
-      });
-
-      const g = 9.80665;
-      const dt = 0.05;
-      const openDuration = 3.0;
-
-      let t = 0;
-      let x = 0;
-      let y = h0;
-      let vx = vx0;
-      let vy = 0;
-      let openTimer = null;
-      let maxVy = 0;
-
-      const points = [{ t, x, y, vy, opened: false }];
-
-      while (y > 0 && t < 3600) {
-        if (y <= hOpen && openTimer === null) {
-          openTimer = 0;
-        }
-
-        let kOpen = 0;
-        if (openTimer !== null) {
-          openTimer += dt;
-          kOpen = Math.min(1, openTimer / openDuration);
-        }
-
-        const CdA_body = cdBody * aBody;
-        const CdA_chute = cdChute * aChute;
-        const CdA = CdA_body + (CdA_chute - CdA_body) * (kOpen * kOpen);
-
-        const rho = airDensity(y, tempC);
-
-        const vRelX = vx - vWind;
-        const vRelY = vy;
-        const vRel = Math.hypot(vRelX, vRelY);
-
-        const dragFactor = 0.5 * rho * CdA * vRel;
-        const ax = -(dragFactor * vRelX) / m;
-        const ay = g - (dragFactor * vRelY) / m;
-
-        vx += ax * dt;
-        vy += ay * dt;
-        x += vx * dt;
-        y -= vy * dt;
-        t += dt;
-
-        if (vy > maxVy) maxVy = vy;
-
-        if (Math.round(t / dt) % 4 === 0 || y <= 0) {
-          points.push({ t, x, y: Math.max(0, y), vy, opened: openTimer !== null });
-        }
-      }
-
-      const last = points[points.length - 1];
-      document.getElementById('out-time').textContent = `${last.t.toFixed(1)} с (${(last.t / 60).toFixed(1)} мин)`;
-      document.getElementById('out-vmax').textContent = `${maxVy.toFixed(1)} м/с (${(maxVy * 3.6).toFixed(0)} км/ч)`;
-      document.getElementById('out-vland').textContent = `${last.vy.toFixed(1)} м/с`;
-      document.getElementById('out-x').textContent = `${last.x.toFixed(0)} м`;
-      document.getElementById('out-rho').textContent = `${airDensity(0, tempC).toFixed(3)} кг/м³`;
-
-      drawTrajectory(points, h0);
-      drawVelocity(points, maxVy);
-    }
-
-    function drawGrid(ctx, w, h, pad, xLabel, yLabel, xMax, yMax, xMin = 0) {
-      ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1;
-      ctx.font = '12px system-ui';
-      ctx.fillStyle = '#94a3b8';
-
-      const steps = 5;
-      for (let i = 0; i <= steps; i++) {
-        const px = pad.l + ((w - pad.l - pad.r) * i) / steps;
-        const py = pad.t + ((h - pad.t - pad.b) * i) / steps;
-
-        ctx.beginPath();
-        ctx.moveTo(px, pad.t);
-        ctx.lineTo(px, h - pad.b);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(pad.l, py);
+        <div class="field">
+          <div class="field-top">
+            <span>Высота раскрытия купола</span>
