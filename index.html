@@ -8,10 +8,10 @@
     :root {
       --bg-1: #070d19;
       --bg-2: #0f172a;
-      --panel: rgba(15, 23, 42, 0.82);
+      --panel: rgba(15, 23, 42, 0.85);
       --panel-solid: #0b1222;
-      --border: rgba(148, 163, 184, 0.2);
-      --border-hi: rgba(56, 189, 248, 0.5);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-hi: rgba(56, 189, 248, 0.55);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
@@ -95,7 +95,7 @@
     }
 
     .btn {
-      background: rgba(30, 41, 59, 0.85);
+      background: rgba(30, 41, 59, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 13px;
@@ -108,7 +108,13 @@
 
     .btn:hover {
       border-color: var(--cyan);
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.24);
+      color: #ffffff;
     }
 
     .btn-primary {
@@ -187,7 +193,7 @@
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 6px;
-      min-width: 68px;
+      min-width: 72px;
       text-align: right;
     }
 
@@ -375,11 +381,11 @@
       </div>
 
       <div class="presets">
-        <button class="btn" data-preset="standard">Стандарт 4000 м</button>
-        <button class="btn" data-preset="winter">Зимний мороз −25 °C</button>
-        <button class="btn" data-preset="windy">Сильный ветер 18 м/с</button>
-        <button class="btn" data-preset="halo">Высотный 7500 м</button>
-        <button class="btn btn-primary" id="playBtn">▶ Анимация</button>
+        <button type="button" class="btn active" data-preset="standard">Стандарт 4000 м</button>
+        <button type="button" class="btn" data-preset="winter">Зимний мороз −25 °C</button>
+        <button type="button" class="btn" data-preset="windy">Сильный ветер 18 м/с</button>
+        <button type="button" class="btn" data-preset="halo">Высотный 7500 м</button>
+        <button type="button" class="btn btn-primary" id="playBtn">▶ Анимация</button>
       </div>
     </header>
 
@@ -406,7 +412,3 @@
 
         <div class="field">
           <div class="field-top">
-            <span>Высота раскрытия купола</span>
-            <span class="badge-val" id="v-hopen">1000 м</span>
-          </div>
-          <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
