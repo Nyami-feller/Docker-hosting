@@ -1,339 +1,401 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyDive Telemetry — Симулятор падения парашютиста</title>
-  <style>
-    :root {
-      --bg-1: #070d19;
-      --bg-2: #0f172a;
-      --panel: rgba(15, 23, 42, 0.85);
-      --panel-solid: #0b1222;
-      --border: rgba(148, 163, 184, 0.22);
-      --border-hi: rgba(56, 189, 248, 0.55);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --orange: #fb923c;
-      --green: #4ade80;
-      --purple: #a78bfa;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор прыжка с парашютом — траектория и скорость падения</title>
+<style>
+:root{
+  --sky:#071426; --sky2:#0b1f3a; --panel:#123152; --panel2:#0e2a47;
+  --accent:#4fc3f7; --accent2:#ff8a3d; --good:#5ee0a0;
+  --text:#eaf3fb; --muted:#9db8d2; --line:#22466b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:"PT Sans",Arial,sans-serif; color:var(--text);
+  background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 60%,#0d2742 100%);
+  font-size:17px; line-height:1.55;
+}
+.wrap{max-width:1060px; margin:0 auto; padding:0 20px}
+h1,h2,h3{line-height:1.2; margin:0 0 .4em}
+h2{font-size:26px; letter-spacing:.2px}
+h2 span{color:var(--accent)}
+p{margin:.4em 0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ---------- hero ---------- */
+.hero{position:relative; min-height:520px; overflow:hidden; border-bottom:1px solid var(--line)}
+.hero svg.scene{position:absolute; inset:0; width:100%; height:100%; display:block}
+.hero-inner{position:relative; max-width:1060px; margin:0 auto; padding:96px 20px 72px}
+.hero h1{font-size:clamp(30px,5vw,46px); max-width:16ch; text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hero p{max-width:52ch; font-size:18px; color:#d8e8f6; text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.btn{
+  display:inline-block; margin-top:22px; padding:12px 26px; border-radius:24px;
+  background:var(--accent2); color:#1b0d02; font-weight:bold; text-decoration:none;
+  box-shadow:0 6px 18px rgba(255,138,61,.35); transition:transform .2s, box-shadow .2s;
+}
+.btn:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(255,138,61,.5)}
+.cloud{animation:drift 26s linear infinite}
+.cloud.slow{animation-duration:40s}
+@keyframes drift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+@media (prefers-reduced-motion:reduce){.cloud{animation:none}}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(251, 146, 60, 0.09), transparent 45%),
-        linear-gradient(160deg, var(--bg-1), var(--bg-2));
-      color: var(--text);
-      min-height: 100vh;
-      padding: 20px;
-    }
+/* ---------- sections ---------- */
+section{padding:44px 0}
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .6s, transform .6s}
+.reveal.on{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1; transform:none; transition:none}}
 
-    .container { max-width: 1360px; margin: 0 auto; }
+.presets{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0 22px}
+.preset{
+  padding:8px 16px; border-radius:18px; border:1px solid var(--line);
+  background:var(--panel2); color:var(--text); cursor:pointer; font-size:15px;
+  transition:border-color .2s, transform .2s;
+}
+.preset:hover{border-color:var(--accent); transform:translateY(-1px)}
+.preset.active{border-color:var(--accent2); color:var(--accent2)}
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding: 16px 22px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
+.calc-grid{display:grid; grid-template-columns:minmax(320px,1.1fr) 1fr; gap:26px; align-items:start}
+@media (max-width:860px){.calc-grid{grid-template-columns:1fr}}
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px}
+.ctl{margin-bottom:16px}
+.ctl label{display:flex; justify-content:space-between; align-items:baseline; font-size:15px; color:var(--muted)}
+.ctl .val{color:var(--text); font-weight:bold; font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%; margin-top:6px; accent-color:var(--accent); cursor:pointer}
+.ctl small{color:#7d99b6; font-size:12.5px}
+input[type=number]{width:100%; margin-top:6px; padding:8px 10px; border-radius:8px;
+  border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:16px}
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid var(--border-hi);
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-    }
+.plaques{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media (max-width:560px){.plaques{grid-template-columns:1fr}}
+.plaque{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.plaque .cap{font-size:13.5px; color:var(--muted)}
+.plaque .big{font-size:26px; font-weight:bold; margin-top:2px; font-variant-numeric:tabular-nums}
+.plaque .sub{font-size:13px; color:var(--muted); margin-top:2px}
+.plaque.acc .big{color:var(--accent)}
+.plaque.acc2 .big{color:var(--accent2)}
+.plaque .big.warn{color:#ffb060}
 
-    .brand h1 { font-size: 1.2rem; font-weight: 700; }
-    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.note{margin-top:12px; font-size:14px; color:var(--muted)}
+.note b{color:var(--accent2)}
 
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.charts{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+figure{margin:0; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px}
+figure svg{width:100%; height:auto; display:block}
+figcaption{font-size:14px; color:var(--muted); padding:8px 4px 0}
 
-    .btn {
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
+.model p{max-width:78ch}
+.formula{
+  font-family:"PT Sans",Arial,sans-serif; background:var(--panel2); border-left:3px solid var(--accent);
+  padding:10px 16px; border-radius:0 8px 8px 0; margin:12px 0; overflow-x:auto; white-space:nowrap;
+}
+ul.assumptions{padding-left:22px; max-width:78ch}
+ul.assumptions li{margin:6px 0}
 
-    .btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
-    .btn:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: rgba(56, 189, 248, 0.65);
-      font-weight: 600;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-    }
-
-    .section-header {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--cyan);
-      margin: 18px 0 12px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-header:first-child { margin-top: 0; }
-
-    .field { margin-bottom: 14px; }
-
-    .field-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .badge-val {
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      font-size: 0.85rem;
-      color: var(--text);
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 6px;
-      min-width: 72px;
-      text-align: right;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #1e293b;
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--cyan);
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
-    }
-
-    input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--cyan);
-      border: 2px solid #0f172a;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .kpi {
-      background: var(--panel-solid);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .kpi::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 3px;
-      height: 100%;
-      background: var(--accent-color, var(--cyan));
-    }
-
-    .kpi-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .kpi-value { font-variant-numeric: tabular-nums; font-size: 1.32rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
-    .chart-box {
-      background: var(--panel-solid);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 16px;
-      position: relative;
-    }
-
-    .chart-box:last-child { margin-bottom: 0; }
-
-    .chart-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .chart-title { font-size: 0.92rem; font-weight: 600; }
-
-    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .dash-line { width: 14px; height: 0; border-top: 2px dashed var(--purple); display: inline-block; }
-
-    canvas {
-      width: 100%;
-      height: 300px;
-      display: block;
-      border-radius: 8px;
-      cursor: crosshair;
-    }
-
-    .tooltip {
-      position: absolute;
-      pointer-events: none;
-      background: rgba(7, 13, 25, 0.95);
-      border: 1px solid var(--border-hi);
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: var(--text);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      font-variant-numeric: tabular-nums;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-      z-index: 10;
-      white-space: nowrap;
-    }
-  </style>
+footer{border-top:1px solid var(--line); padding:26px 0 40px; color:var(--muted); font-size:14.5px}
+footer code{background:var(--panel2); padding:2px 7px; border-radius:6px; color:var(--accent)}
+.steps li{margin:8px 0}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2a10 10 0 0 1 10 10c0 1.5-2.5 2-4.5 2s-3.5-.5-5.5-.5-3.5.5-5.5.5S2 13.5 2 12A10 10 0 0 1 12 2z"/>
-            <path d="M4 13.5 12 21l8-7.5"/>
-            <path d="M12 13.5V21"/>
-          </svg>
-        </div>
-        <div>
-          <h1>SkyDive Telemetry</h1>
-          <p>Баллистический симулятор траектории и скорости падения парашютиста</p>
-        </div>
-      </div>
 
-      <div class="presets">
-        <button type="button" class="btn" data-preset="standard">Стандарт 4000 м</button>
-        <button type="button" class="btn" data-preset="winter">Зимний мороз −25 °C</button>
-        <button type="button" class="btn" data-preset="windy">Сильный ветер 18 м/с</button>
-        <button type="button" class="btn" data-preset="halo">Высотный 7500 м</button>
-        <button type="button" class="btn btn-primary" id="playBtn">▶ Анимация</button>
-      </div>
-    </header>
+<header class="hero">
+  <svg class="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0a2a52"/><stop offset=".55" stop-color="#0b1f3a"/><stop offset="1" stop-color="#071426"/>
+      </linearGradient>
+      <radialGradient id="sunG" cx=".78" cy=".22" r=".28">
+        <stop offset="0" stop-color="#ffe9b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="520" fill="url(#skyG)"/>
+    <rect width="1200" height="520" fill="url(#sunG)"/>
+    <g class="cloud" fill="#dcebf7" opacity=".16">
+      <ellipse cx="200" cy="90" rx="130" ry="26"/><ellipse cx="280" cy="74" rx="90" ry="20"/><ellipse cx="120" cy="78" rx="80" ry="17"/>
+    </g>
+    <g class="cloud slow" fill="#dcebf7" opacity=".12">
+      <ellipse cx="880" cy="150" rx="150" ry="24"/><ellipse cx="960" cy="136" rx="90" ry="18"/>
+    </g>
+    <g transform="translate(905,66)">
+      <rect x="-46" y="-8" width="86" height="16" rx="8" fill="#e8f2fa"/>
+      <path d="M40 -4 L58 -9 L58 9 L40 4 Z" fill="#e8f2fa"/>
+      <path d="M6 -8 L20 -22 L20 -8 M6 8 L20 22 L20 8" stroke="#e8f2fa" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="cloud slow">
+      <line x1="855" y1="120" x2="760" y2="330" stroke="#eaf3fb" stroke-width="1.4" stroke-dasharray="3 7" opacity=".55"/>
+      <circle cx="760" cy="330" r="5" fill="#ff8a3d"/>
+      <path d="M760 336 q-18 8 -18 24 q18 -4 18 -14 q0 10 18 14 q0 -16 -18 -24 Z" fill="#4fc3f7"/>
+    </g>
+    <g opacity=".85">
+      <line x1="590" y1="200" x2="530" y2="380" stroke="#eaf3fb" stroke-width="1.2" stroke-dasharray="3 7" opacity=".5"/>
+      <circle cx="530" cy="380" r="4.4" fill="#ff8a3d"/>
+      <path d="M530 385 q-15 7 -15 21 q15 -4 15 -12 q0 8 15 12 q0 -14 -15 -21 Z" fill="#4fc3f7"/>
+    </g>
+    <rect y="486" width="1200" height="34" fill="#0a1830"/>
+    <path d="M0 486 Q300 470 600 486 T1200 486 L1200 520 L0 520 Z" fill="#0d2137"/>
+  </svg>
+  <div class="hero-inner">
+    <h1>Динамика прыжка с парашютом</h1>
+    <p>Калькулятор траектории и скорости падения: свободное падение, раскрытие купола, снос ветром. Всё считается в браузере — можно сохранить страницу и выложить на GitHub Pages.</p>
+    <a class="btn" href="#calc">Рассчитать прыжок ↓</a>
+  </div>
+</header>
 
-    <div class="layout">
-      <aside class="card">
-        <div class="section-header">Парашютист и высоты</div>
+<main>
+<section id="calc" class="wrap reveal">
+  <h2>Параметры <span>прыжка</span></h2>
+  <div class="presets" role="group" aria-label="Готовые наборы параметров">
+    <button class="preset" data-preset="tandem">Тандем</button>
+    <button class="preset active" data-preset="aff">Спорт, AFF</button>
+    <button class="preset" data-preset="headdown">Хед-даун</button>
+  </div>
+  <div class="calc-grid">
+    <div class="panel">
+      <div id="controls"></div>
+    </div>
+    <div>
+      <div class="plaques" id="plaques"></div>
+      <p class="note" id="verdict"></p>
+      <p class="note" id="clampNote" hidden>⚠️ Высота раскрытия ограничена высотой прыжка — расчёт сделан с поправкой.</p>
+    </div>
+  </div>
+</section>
 
-        <div class="field">
-          <div class="field-top">
-            <span>Масса со снаряжением</span>
-            <span class="badge-val" id="v-mass">85 кг</span>
-          </div>
-          <input id="mass" type="range" min="45" max="150" step="1" value="85" />
-        </div>
+<section class="wrap reveal">
+  <h2>Графики <span>полёта</span></h2>
+  <div class="charts">
+    <figure>
+      <svg id="chartV" viewBox="0 0 640 420" role="img" aria-label="Скорость падения по высоте"></svg>
+      <figcaption>Вертикальная скорость по высоте: выход на терминальные ~50–55 м/с, раскрытие купола, устойчивое снижение.</figcaption>
+    </figure>
+    <figure>
+      <svg id="chartX" viewBox="0 0 640 420" role="img" aria-label="Траектория сноса по высоте"></svg>
+      <figcaption>Траектория сноса: насколько ветер унесёт от точки отделения на каждой высоте. Отсчёт — от точки выхода из самолёта.</figcaption>
+    </figure>
+  </div>
+</section>
 
-        <div class="field">
-          <div class="field-top">
-            <span>Высота выброски</span>
-            <span class="badge-val" id="v-h0">4000 м</span>
-          </div>
-          <input id="h0" type="range" min="500" max="8000" step="100" value="4000" />
-        </div>
+<section class="wrap reveal model">
+  <h2>Как <span>считается</span></h2>
+  <p>Модель — численное интегрирование вертикального движения с шагом 0,01 с. Сила сопротивления квадратична по скорости, а плотность воздуха зависит от высоты и от заданной температуры у земли (градиент −6,5 °C на километр, стандартная атмосфера):</p>
+  <div class="formula">ρ(h) = ρ₀ · (T(h) / T₀)^4,256, &nbsp; ρ₀ = P₀ / (R · T₀), &nbsp; T(h) = T₀ − 6,5·h/1000</div>
+  <div class="formula">m·dv/dt = m·g − ½·ρ(h)·CdA·v²</div>
+  <p>После достижения высоты раскрытия площадь сопротивления плавно растёт от «тела» к куполу за заданное время раскрытия. Горизонтальный снос считается как интеграл скорости ветра: парашютист быстро выходит на скорость ветра по горизонтали, поэтому дрейф x = ∫ w(h) dt — стандартное приближение для расчётов выброски.</p>
+  <ul class="assumptions">
+    <li>Ветер линейно растёт от значения у земли до значения на высоте прыжка.</li>
+    <li>Купол принимается управляемым и симметричным, снос со «спиралью» не моделируется.</li>
+    <li>Cd купола = 1,5; Cd тела = 1,0 — типовые значения для квадратичного сопротивления.</li>
+    <li>Это учебная модель, а не замена расчётов производителя парашютной системы.</li>
+  </ul>
+</section>
+</main>
 
-        <div class="field">
-          <div class="field-top">
-            <span>Высота раскрытия купола</span>
-            <span class="badge-val" id="v-hopen">1000 м</span>
-          </div>
-          <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
-        </div>
+<footer class="wrap">
+  <p><b style="color:var(--text)">Как выложить на GitHub Pages:</b></p>
+  <ol class="steps">
+    <li>Создайте репозиторий и сохраните этот файл как <code>index.html</code>.</li>
+    <li>Settings → Pages → Source: <i>Deploy from a branch</i>, ветка <code>main</code>, папка <code>/root</code>.</li>
+    <li>Через минуту сайт откроется по адресу вида <code>https://имя-пользователя.github.io/репозиторий/</code>.</li>
+  </ol>
+  <p>Файл полностью автономный: без внешних библиотек и шрифтов, работает офлайн.</p>
+</footer>
 
-        <div class="field">
-          <div class="field-top">
-            <span>Скорость ЛА при выброске</span>
-            <span class="badge-val" id="v-vx0">40 м/с</span>
-          </div>
-          <input id="vx0" type="range" min="0" max="120" step="2" value="40" />
-        </div>
+<script>
+"use strict";
+const G=9.81, R=287.05, P0=101325.0;
 
-        <div class="section-header">Аэродинамика</div>
+const CTRLS=[
+  {k:"H",      label:"Высота прыжка",        min:500, max:6000, step:100, val:4000, unit:"м"},
+  {k:"hOpen",  label:"Высота раскрытия",     min:200, max:3000, step:50,  val:800,  unit:"м"},
+  {k:"m",      label:"Масса с экипировкой",  min:50,  max:150,  step:1,   val:90,   unit:"кг"},
+  {k:"cdaBody",label:"Площадь тела (CdA)",   min:0.3, max:1.5,  step:0.05,val:0.7,  unit:"м²", hint:"0,7 — «живот к земле»; 0,25 — хед-даун"},
+  {k:"Acan",   label:"Площадь купола",       min:20,  max:100,  step:5,   val:60,   unit:"м²"},
+  {k:"tOpen",  label:"Время раскрытия",      min:0.5, max:6,    step:0.5, val:2.5,  unit:"с"},
+  {k:"wGround",label:"Ветер у земли",        min:0,   max:20,   step:0.5, val:3,    unit:"м/с"},
+  {k:"wAlt",   label:"Ветер на высоте",      min:0,   max:40,   step:0.5, val:10,   unit:"м/с"},
+  {k:"T0C",    label:"Температура у земли",  min:-25, max:40,   step:1,   val:15,   unit:"°C"}
+];
 
-        <div class="field">
-          <div class="field-top">
-            <span>Площадь тела (свободное падение)</span>
-            <span class="badge-val" id="v-abody">0.70 м²</span>
-          </div>
-          <input id="abody" type="range" min="0.2" max="1.2" step="0.05" value="0.70" />
-        </div>
+const PRESETS={
+  tandem:{H:4000,hOpen:1000,m:150,cdaBody:1.0,Acan:70,tOpen:3,wGround:3,wAlt:10,T0C:15},
+  aff:{H:4000,hOpen:800,m:90,cdaBody:0.7,Acan:60,tOpen:2.5,wGround:3,wAlt:10,T0C:15},
+  headdown:{H:4000,hOpen:900,m:90,cdaBody:0.25,Acan:60,tOpen:2,wGround:3,wAlt:10,T0C:15}
+};
 
-        <div class="field">
-          <div class="field-top">
-            <span>Cx тела</span>
-            <span class="badge-val" id="v-cdbody">1.00</span>
-          </div>
-          <input id="cdbody" type="range" min="0.4" max="1.4" step="0.05" value="1.00" />
-        </div>
+const params=Object.assign({},PRESETS.aff);
 
-        <div class="field">
+function density(h,T0C){const T0=T0C+273.15; const T=Math.max(T0-0.0065*h,150);
+  return P0/(R*T0)*Math.pow(T/T0,4.2561);}
+function windAt(h,wG,wH,H){return wG+(wH-wG)*Math.min(1,h/H);}
+
+function simulate(p){
+  const dt=0.01;
+  const hOpen=Math.min(p.hOpen,p.H*0.98);
+  let t=0,h=p.H,v=0,x=0,deployed=false,depT=null;
+  let vDep=0,vMax=0;
+  const tr=[{t:0,h:h,v:0,x:0}];
+  while(h>0 && t<3000){
+    const rho=density(h,p.T0C);
+    const w=windAt(h,p.wGround,p.wAlt,p.H);
+    let cda;
+    if(!deployed){
+      cda=p.cdaBody;
+      if(h<=hOpen && v>0){deployed=true; depT=t; vDep=v;}
+    }else{
+      const k=Math.min(1,(t-depT)/p.tOpen);
+      cda=p.cdaBody+(1.5*p.Acan-p.cdaBody)*k;
+    }
+    const a=G-0.5*rho*cda*v*v/p.m;
+    v+=a*dt; if(v<0)v=0;
+    h-=v*dt; t+=dt; x+=w*dt;
+    if(v>vMax)vMax=v;
+    if(tr.length===0 || t-tr[tr.length-1].t>=0.25){tr.push({t:t,h:h,v:v,x:x});}
+    if(h<=0){h=0;break;}
+  }
+  tr.push({t:t,h:0,v:v,x:x});
+  return {tTotal:t,tDep:depT,vDep:vDep,vLand:v,vMax:vMax,drift:x,tr:tr,clamped:hOpen!==p.hOpen};
+}
+
+function fmt(v,d){return v.toFixed(d).replace(".",",");}
+
+function renderControls(){
+  const box=document.getElementById("controls");
+  CTRLS.forEach(c=>{
+    const d=document.createElement("div"); d.className="ctl";
+    const lab=document.createElement("label"); lab.setAttribute("for","in_"+c.k);
+    const span=document.createElement("span"); span.textContent=c.label;
+    const val=document.createElement("span"); val.className="val"; val.id="val_"+c.k;
+    lab.appendChild(span); lab.appendChild(val);
+    const inp=document.createElement("input");
+    inp.type="range"; inp.id="in_"+c.k; inp.min=c.min; inp.max=c.max; inp.step=c.step; inp.value=params[c.k];
+    inp.addEventListener("input",()=>{
+      params[c.k]=parseFloat(inp.value);
+      document.getElementById("val_"+c.k).textContent=fmt(params[c.k],c.step<1?(c.step<0.1?2:1):0)+" "+c.unit;
+      setActive(null); update();
+    });
+    d.appendChild(lab); d.appendChild(inp);
+    if(c.hint){const s=document.createElement("small"); s.textContent=c.hint; d.appendChild(s);}
+    box.appendChild(d);
+  });
+  refreshVals();
+}
+function refreshVals(){
+  CTRLS.forEach(c=>{
+    document.getElementById("val_"+c.k).textContent=fmt(params[c.k],c.step<1?(c.step<0.1?2:1):0)+" "+c.unit;
+    document.getElementById("in_"+c.k).value=params[c.k];
+  });
+}
+function setActive(name){
+  document.querySelectorAll(".preset").forEach(b=>{
+    b.classList.toggle("active", name!==null && b.dataset.preset===name);
+  });
+}
+document.querySelectorAll(".preset").forEach(b=>{
+  b.addEventListener("click",()=>{Object.assign(params,PRESETS[b.dataset.preset]); setActive(b.dataset.preset); refreshVals(); update();});
+});
+
+/* ---------- SVG charts ---------- */
+function ticks(min,max,n){
+  const span=(max-min)||1, raw=span/n;
+  const mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const norm=raw/mag; let st;
+  if(norm<1.5)st=1; else if(norm<3)st=2; else if(norm<7)st=5; else st=10;
+  st*=mag;
+  const arr=[]; for(let v=Math.ceil(min/st)*st; v<=max+1e-9; v+=st) arr.push(Math.round(v*1e6)/1e6);
+  return arr;
+}
+function lineChart(svg,pts,xTitle,yTitle,color){
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  const W=640,Ht=420,L=74,Rr=22,T=30,B=56;
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  let x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys);
+  if(x1-x0<1e-6)x1=x0+1; if(y1-y0<1e-6)y1=y0+1;
+  const px=v=>L+(v-x0)/(x1-x0)*(W-L-Rr);
+  const py=v=>Ht-B-(v-y0)/(y1-y0)*(Ht-T-B);
+  const NS="http://www.w3.org/2000/svg";
+  const el=(n,at)=>{const e=document.createElementNS(NS,n); for(const k in at)e.setAttribute(k,at[k]); return e;};
+  const txt=(x,y,s,anchor,rot,fill)=>{
+    const t=el("text",{x:x,y:y,"text-anchor":anchor||"middle",fill:fill||"#cfe3f5","font-size":13});
+    if(rot)t.setAttribute("transform","rotate("+rot+" "+x+" "+y+")");
+    return t;
+  };
+  ticks(x0,x1,6).forEach(v=>{const X=px(v);
+    svg.appendChild(el("line",{x1:X,y1:T,x2:X,y2:Ht-B,stroke:"rgba(79,195,247,.13)"}));
+    svg.appendChild(txt(X,Ht-B+20,fmt(v,v<10&&Number.isInteger(v)?0:0)));
+  });
+  ticks(y0,y1,7).forEach(v=>{const Y=py(v);
+    svg.appendChild(el("line",{x1:L,y1:Y,x2:W-Rr,y2:Y,stroke:"rgba(79,195,247,.13)"}));
+    svg.appendChild(txt(L-8,Y+4,fmt(v,v<10?1:0),"end"));
+  });
+  svg.appendChild(el("rect",{x:L,y:T,width:W-L-Rr,height:Ht-T-B,fill:"none",stroke:"var(--line)"}));
+  svg.appendChild(txt((L+W-Rr)/2,Ht-14,xTitle));
+  svg.appendChild(txt(16,(T+Ht-B)/2,yTitle,"middle",-90));
+  const ptStr=pts.map(p=>px(p[0]).toFixed(1)+","+py(p[1]).toFixed(1)).join(" ");
+  svg.appendChild(el("polyline",{points:ptStr,fill:"none",stroke:color,"stroke-width":2.6,"stroke-linejoin":"round"}));
+  return {px:px,py:py,el:el,txt:txt};
+}
+
+/* ---------- results ---------- */
+function update(){
+  const r=simulate(params);
+  document.getElementById("clampNote").hidden=!r.clamped;
+  const P=[
+    {cap:"Свободное падение",big:fmt(r.tDep,1)+" с",sub:"до начала раскрытия",cls:"acc"},
+    {cap:"Скорость перед раскрытием",big:fmt(r.vDep,1)+" м/с",sub:fmt(r.vDep*3.6,0)+" км/ч",cls:"acc2"},
+    {cap:"Общее время прыжка",big:fmt(r.tTotal,1)+" с",sub:"свободное падение + купол",cls:""},
+    {cap:"Скорость приземления",big:fmt(r.vLand,1)+" м/с",sub:fmt(r.vLand*3.6,0)+" км/ч",cls:""},
+    {cap:"Максимальная скорость",big:fmt(r.vMax,1)+" м/с",sub:fmt(r.vMax*3.6,0)+" км/ч",cls:"acc2"},
+    {cap:"Снос ветром",big:fmt(r.drift,0)+" м",sub:"от точки отделения",cls:"acc"}
+  ];
+  const box=document.getElementById("plaques");
+  box.textContent="";
+  P.forEach(p=>{
+    const d=document.createElement("div"); d.className="plaque "+p.cls;
+    const c=document.createElement("div"); c.className="cap"; c.textContent=p.cap;
+    const b=document.createElement("div"); b.className="big"; b.textContent=p.big;
+    const s=document.createElement("div"); s.className="sub"; s.textContent=p.sub;
+    d.appendChild(c); d.appendChild(b); d.appendChild(s); box.appendChild(d);
+  });
+  const v=document.getElementById("verdict");
+  v.textContent="При таких параметрах свободное падение займёт "+fmt(r.tDep,0)+" с, весь прыжок — около "+
+    fmt(r.tTotal,0)+" с ("+fmt(r.tTotal/60,1)+" мин), а ветер унесёт вас на "+fmt(r.drift,0)+" м от точки отделения.";
+  const warm=params.T0C>25, cold=params.T0C<0;
+  v.innerHTML=(warm?"Жарко выше +25 °C — плотность воздуха ниже, скорость падения чуть выше. ":cold?"На морозе воздух плотнее — терминальная скорость немного ниже, берегите замёрзшие пальцы. ":"")+
+    v.textContent;
+
+  const tr=r.tr;
+  const ptsV=tr.map(p=>[p.v,p.h]);
+  const c1=lineChart(document.getElementById("chartV"),ptsV,"Скорость, м/с","Высота, м","#4fc3f7");
+  const openPoint=tr.reduce((a,b)=>(Math.abs(b.h-params.hOpen)<Math.abs(a.h-params.hOpen)?b:a),tr[0]);
+  c1.svg=c1;
+  const NS="http://www.w3.org/2000/svg";
+  const circ=document.createElementNS(NS,"circle");
+  circ.setAttribute("cx",c1.px(openPoint.v)); circ.setAttribute("cy",c1.py(openPoint.h));
+  circ.setAttribute("r",5); circ.setAttribute("fill","#ff8a3d");
+  document.getElementById("chartV").appendChild(circ);
+  const lbl=c1.txt(c1.px(openPoint.v)+10,c1.py(openPoint.h)-10,"раскрытие","start",null,"#ffb070");
+  document.getElementById("chartV").appendChild(lbl);
+
+  const ptsX=tr.map(p=>[p.x,p.h]);
+  const c2=lineChart(document.getElementById("chartX"),ptsX,"Снос, м","Высота, м","#ff8a3d");
+  const end=document.createElementNS(NS,"circle");
+  end.setAttribute("cx",c2.px(r.drift)); end.setAttribute("cy",c2.py(0));
+  end.setAttribute("r",5); end.setAttribute("fill","#4fc3f7");
+  document.getElementById("chartX").appendChild(end);
+  const lbl2=c2.txt(c2.px(r.drift)-8,c2.py(0)-12,"точка приземления","end",null,"#4fc3f7");
+  document.getElementById("chartX").appendChild(lbl2);
+}
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("on");}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+renderControls();
+update();
+</script>
+</body>
+</html>
