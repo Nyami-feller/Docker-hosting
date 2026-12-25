@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Симулятор падения парашютиста</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f97316;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.5rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .group-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin: 14px 0 8px;
+    }
+    .group-title:first-child { margin-top: 0; }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .field label span {
+      color: var(--text);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    canvas {
+      width: 100%;
+      height: 330px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="card">
+      <h1>Параметры прыжка</h1>
+
+      <div class="group-title">Парашютист и высота</div>
+      <div class="field">
+        <label>Масса со снаряжением (кг) <span id="v-mass">85</span></label>
+        <input id="mass" type="range" min="45" max="150" step="1" value="85" />
+      </div>
+      <div class="field">
+        <label>Высота выброски (м) <span id="v-h0">4000</span></label>
+        <input id="h0" type="range" min="500" max="8000" step="100" value="4000" />
+      </div>
+      <div class="field">
+        <label>Высота раскрытия купола (м) <span id="v-hopen">1000</span></label>
+        <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
+      </div>
+      <div class="field">
+        <label>Начальная горизонтальная скорость ЛА (м/с) <span id="v-vx0">40</span></label>
+        <input id="vx0" type="range" min="0" max="120" step="2" value="40" />
+      </div>
+
+      <div class="group-title">Аэродинамика</div>
+      <div class="field">
+        <label>Площадь тела в свободном падении (м²) <span id="v-abody">0.70</span></label>
+        <input id="abody" type="range" min="0.2" max="1.2" step="0.05" value="0.70" />
+      </div>
+      <div class="field">
+        <label>Cx в свободном падении <span id="v-cdbody">1.00</span></label>
+        <input id="cdbody" type="range" min="0.4" max="1.4" step="0.05" value="1.00" />
+      </div>
+      <div class="field">
+        <label>Площадь купола парашюта (м²) <span id="v-ach">28</span></label>
+        <input id="ach" type="range" min="10" max="85" step="1" value="28" />
+      </div>
+      <div class="field">
+        <label>Cx купола парашюта <span id="v-cdch">1.50</span></label>
+        <input id="cdch" type="range" min="0.8" max="2.2" step="0.05" value="1.50" />
+      </div>
+
+      <div class="group-title">Атмосфера и ветер</div>
+      <div class="field">
+        <label>Температура у земли (°C) <span id="v-temp">15</span></label>
+        <input id="temp" type="range" min="-40" max="45" step="1" value="15" />
+      </div>
+      <div class="field">
+        <label>Скорость ветра (+ попутный / − встречный, м/с) <span id="v-wind">5</span></label>
+        <input id="wind" type="range" min="-25" max="25" step="1" value="5" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Общее время спуска</div>
+          <div class="stat-val" id="out-time">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Макс. скорость падения</div>
+          <div class="stat-val" id="out-vmax">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Скорость приземления</div>
+          <div class="stat-val" id="out-vland">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Горизонтальный снос</div>
+          <div class="stat-val" id="out-x">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Плотность воздуха (у земли)</div>
+          <div class="stat-val" id="out-rho">—</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i>Свободное падение</span>
+        <span><i class="dot" style="background:#f97316"></i>Снижение под куполом</span>
+      </div>
+      <canvas id="trajCanvas" width="860" height="330"></canvas>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#4ade80"></i>Вертикальная скорость (м/с) от времени (с)</span>
+      </div>
+      <canvas id="velCanvas" width="860" height="330"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const ids = ['mass', 'h0', 'hopen', 'vx0', 'abody', 'cdbody', 'ach', 'cdch', 'temp', 'wind'];
+    const inputs = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+
+    function airDensity(h, tempGroundC) {
+      const g = 9.80665;
+      const R = 287.058;
+      const L = 0.0065;
+      const P0 = 101325;
+      const T0 = tempGroundC + 273.15;
+      const T = Math.max(180, T0 - L * Math.max(0, h));
+      const P = P0 * Math.pow(T / T0, g / (R * L));
+      return P / (R * T);
+    }
+
+    function simulate() {
+      const m = +inputs.mass.value;
+      const h0 = +inputs.h0.value;
+      let hOpen = +inputs.hopen.value;
+      if (hOpen >= h0) {
+        hOpen = Math.max(100, h0 - 100);
+        inputs.hopen.value = hOpen;
+      }
+      const vx0 = +inputs.vx0.value;
+      const aBody = +inputs.abody.value;
+      const cdBody = +inputs.cdbody.value;
+      const aChute = +inputs.ach.value;
+      const cdChute = +inputs.cdch.value;
+      const tempC = +inputs.temp.value;
+      const vWind = +inputs.wind.value;
+
+      ids.forEach(id => {
+        const val = +inputs[id].value;
+        document.getElementById('v-' + id).textContent =
+          (id === 'abody' || id === 'cdbody' || id === 'cdch') ? val.toFixed(2) : val;
+      });
+
+      const g = 9.80665;
+      const dt = 0.05;
+      const openDuration = 3.0;
+
+      let t = 0;
+      let x = 0;
+      let y = h0;
+      let vx = vx0;
+      let vy = 0;
+      let openTimer = null;
+      let maxVy = 0;
+
+      const points = [{ t, x, y, vy, opened: false }];
+
+      while (y > 0 && t < 3600) {
+        if (y <= hOpen && openTimer === null) {
+          openTimer = 0;
+        }
+
+        let kOpen = 0;
+        if (openTimer !== null) {
+          openTimer += dt;
+          kOpen = Math.min(1, openTimer / openDuration);
+        }
+
+        const CdA_body = cdBody * aBody;
+        const CdA_chute = cdChute * aChute;
+        const CdA = CdA_body + (CdA_chute - CdA_body) * (kOpen * kOpen);
+
+        const rho = airDensity(y, tempC);
+
+        const vRelX = vx - vWind;
+        const vRelY = vy;
+        const vRel = Math.hypot(vRelX, vRelY);
+
+        const dragFactor = 0.5 * rho * CdA * vRel;
+        const ax = -(dragFactor * vRelX) / m;
+        const ay = g - (dragFactor * vRelY) / m;
+
+        vx += ax * dt;
+        vy += ay * dt;
+        x += vx * dt;
+        y -= vy * dt;
+        t += dt;
+
+        if (vy > maxVy) maxVy = vy;
+
+        if (Math.round(t / dt) % 4 === 0 || y <= 0) {
+          points.push({ t, x, y: Math.max(0, y), vy, opened: openTimer !== null });
+        }
+      }
+
+      const last = points[points.length - 1];
+      document.getElementById('out-time').textContent = `${last.t.toFixed(1)} с (${(last.t / 60).toFixed(1)} мин)`;
+      document.getElementById('out-vmax').textContent = `${maxVy.toFixed(1)} м/с (${(maxVy * 3.6).toFixed(0)} км/ч)`;
+      document.getElementById('out-vland').textContent = `${last.vy.toFixed(1)} м/с`;
+      document.getElementById('out-x').textContent = `${last.x.toFixed(0)} м`;
+      document.getElementById('out-rho').textContent = `${airDensity(0, tempC).toFixed(3)} кг/м³`;
+
+      drawTrajectory(points, h0);
+      drawVelocity(points, maxVy);
+    }
+
+    function drawGrid(ctx, w, h, pad, xLabel, yLabel, xMax, yMax, xMin = 0) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = '#94a3b8';
+
+      const steps = 5;
+      for (let i = 0; i <= steps; i++) {
+        const px = pad.l + ((w - pad.l - pad.r) * i) / steps;
+        const py = pad.t + ((h - pad.t - pad.b) * i) / steps;
+
+        ctx.beginPath();
+        ctx.moveTo(px, pad.t);
+        ctx.lineTo(px, h - pad.b);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
