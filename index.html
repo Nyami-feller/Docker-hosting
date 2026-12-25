@@ -10,8 +10,8 @@
       --bg-2: #0f172a;
       --panel: rgba(15, 23, 42, 0.85);
       --panel-solid: #0b1222;
-      --border: rgba(148, 163, 184, 0.2);
-      --border-hi: rgba(56, 189, 248, 0.5);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-hi: rgba(56, 189, 248, 0.55);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
@@ -20,11 +20,7 @@
       --purple: #a78bfa;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -37,10 +33,7 @@
       padding: 20px;
     }
 
-    .container {
-      max-width: 1360px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1360px; margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -51,83 +44,48 @@
       margin-bottom: 20px;
       padding: 16px 22px;
       background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-icon {
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.05));
+      background: rgba(56, 189, 248, 0.15);
       border: 1px solid var(--border-hi);
       display: grid;
       place-items: center;
       color: var(--cyan);
     }
 
-    .brand h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
-    .brand p {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
       background: rgba(30, 41, 59, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
     }
 
-    .btn:hover {
-      border-color: var(--cyan);
-      background: rgba(56, 189, 248, 0.16);
-    }
-
-    .btn.active {
-      border-color: var(--cyan);
-      background: rgba(56, 189, 248, 0.22);
-      color: #fff;
-    }
+    .btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+    .btn:active { transform: scale(0.97); }
 
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: rgba(56, 189, 248, 0.6);
+      border-color: rgba(56, 189, 248, 0.65);
       font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.12);
     }
 
     .layout {
@@ -137,16 +95,10 @@
       align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
@@ -154,9 +106,6 @@
     }
 
     .section-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -167,13 +116,9 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .section-header:first-child {
-      margin-top: 0;
-    }
+    .section-header:first-child { margin-top: 0; }
 
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
 
     .field-top {
       display: flex;
@@ -193,7 +138,7 @@
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 6px;
-      min-width: 68px;
+      min-width: 72px;
       text-align: right;
     }
 
@@ -216,12 +161,7 @@
       border-radius: 50%;
       background: var(--cyan);
       border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
-      transition: transform 0.15s ease;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
     }
 
     input[type="range"]::-moz-range-thumb {
@@ -230,7 +170,6 @@
       border-radius: 50%;
       background: var(--cyan);
       border: 2px solid #0f172a;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
     }
 
     .kpi-grid {
@@ -259,27 +198,9 @@
       background: var(--accent-color, var(--cyan));
     }
 
-    .kpi-title {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-
-    .kpi-value {
-      font-variant-numeric: tabular-nums;
-      font-size: 1.32rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--text);
-    }
-
-    .kpi-sub {
-      font-variant-numeric: tabular-nums;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .kpi-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-value { font-variant-numeric: tabular-nums; font-size: 1.32rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-variant-numeric: tabular-nums; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
     .chart-box {
       background: var(--panel-solid);
@@ -290,9 +211,7 @@
       position: relative;
     }
 
-    .chart-box:last-child {
-      margin-bottom: 0;
-    }
+    .chart-box:last-child { margin-bottom: 0; }
 
     .chart-header {
       display: flex;
@@ -303,42 +222,16 @@
       margin-bottom: 10px;
     }
 
-    .chart-title {
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
+    .chart-title { font-size: 0.92rem; font-weight: 600; }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .dash-line {
-      width: 14px;
-      height: 0;
-      border-top: 2px dashed var(--purple);
-      display: inline-block;
-    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dash-line { width: 14px; height: 0; border-top: 2px dashed var(--purple); display: inline-block; }
 
     canvas {
       width: 100%;
-      height: 310px;
+      height: 300px;
       display: block;
       border-radius: 8px;
       cursor: crosshair;
@@ -381,7 +274,7 @@
       </div>
 
       <div class="presets">
-        <button type="button" class="btn active" data-preset="standard">Стандарт 4000 м</button>
+        <button type="button" class="btn" data-preset="standard">Стандарт 4000 м</button>
         <button type="button" class="btn" data-preset="winter">Зимний мороз −25 °C</button>
         <button type="button" class="btn" data-preset="windy">Сильный ветер 18 м/с</button>
         <button type="button" class="btn" data-preset="halo">Высотный 7500 м</button>
@@ -412,3 +305,35 @@
         <div class="field">
           <div class="field-top">
             <span>Высота раскрытия купола</span>
+            <span class="badge-val" id="v-hopen">1000 м</span>
+          </div>
+          <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <span>Скорость ЛА при выброске</span>
+            <span class="badge-val" id="v-vx0">40 м/с</span>
+          </div>
+          <input id="vx0" type="range" min="0" max="120" step="2" value="40" />
+        </div>
+
+        <div class="section-header">Аэродинамика</div>
+
+        <div class="field">
+          <div class="field-top">
+            <span>Площадь тела (свободное падение)</span>
+            <span class="badge-val" id="v-abody">0.70 м²</span>
+          </div>
+          <input id="abody" type="range" min="0.2" max="1.2" step="0.05" value="0.70" />
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <span>Cx тела</span>
+            <span class="badge-val" id="v-cdbody">1.00</span>
+          </div>
+          <input id="cdbody" type="range" min="0.4" max="1.4" step="0.05" value="1.00" />
+        </div>
+
+        <div class="field">
