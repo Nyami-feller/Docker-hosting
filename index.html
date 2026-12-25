@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -7,10 +8,10 @@
     :root {
       --bg-1: #070d19;
       --bg-2: #0f172a;
-      --panel: rgba(15, 23, 42, 0.78);
+      --panel: rgba(15, 23, 42, 0.82);
       --panel-solid: #0b1222;
-      --border: rgba(148, 163, 184, 0.18);
-      --border-hi: rgba(56, 189, 248, 0.45);
+      --border: rgba(148, 163, 184, 0.2);
+      --border-hi: rgba(56, 189, 248, 0.5);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --cyan: #38bdf8;
@@ -41,7 +42,6 @@
       margin: 0 auto;
     }
 
-    /* Шапка */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -95,7 +95,7 @@
     }
 
     .btn {
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 8px 13px;
@@ -124,7 +124,6 @@
       filter: brightness(1.12);
     }
 
-    /* Основная сетка */
     .layout {
       display: grid;
       grid-template-columns: 350px 1fr;
@@ -148,7 +147,6 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
     }
 
-    /* Секции настроек */
     .section-header {
       display: flex;
       align-items: center;
@@ -185,15 +183,14 @@
       font-weight: 600;
       font-size: 0.85rem;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 6px;
-      min-width: 64px;
+      min-width: 68px;
       text-align: right;
     }
 
-    /* Кастомные ползунки */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -230,7 +227,6 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
     }
 
-    /* Карточки телеметрии */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -279,7 +275,6 @@
       margin-top: 2px;
     }
 
-    /* Блоки графиков */
     .chart-box {
       background: var(--panel-solid);
       border: 1px solid var(--border);
@@ -325,12 +320,14 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
+      display: inline-block;
     }
 
     .dash-line {
       width: 14px;
       height: 0;
       border-top: 2px dashed var(--purple);
+      display: inline-block;
     }
 
     canvas {
@@ -341,7 +338,6 @@
       cursor: crosshair;
     }
 
-    /* Всплывающая подсказка на графике */
     .tooltip {
       position: absolute;
       pointer-events: none;
@@ -363,7 +359,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Верхняя панель -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon">
@@ -412,3 +407,6 @@
         <div class="field">
           <div class="field-top">
             <span>Высота раскрытия купола</span>
+            <span class="badge-val" id="v-hopen">1000 м</span>
+          </div>
+          <input id="hopen" type="range" min="200" max="4000" step="50" value="1000" />
